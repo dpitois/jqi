@@ -6,17 +6,36 @@ An interactive, lightweight TUI (Terminal User Interface) for `jq`, built with G
 
 ## Features
 
-- **Real-time Preview:** See the results of your `jq` query as you type.
-- **Autocompletion:** Smart suggestions for JSON keys (context-aware).
-- **Lightweight:** Single binary with minimal memory footprint (Pure Go implementation).
-- **Flexibility:** Accepts input from files or `stdin`.
+- **Instant Preview:** Live, debounced `jq` evaluation (300ms) with syntax highlighting.
+- **Smart Autocompletion:** Floating suggestions for JSON keys, even during nested navigation.
+- **Persistent History:** Searchable history panel (Leader+R) with MRU deduplication and portable JSON-L storage.
+- **Result Export:** Save your transformed data directly to a file (Leader+S).
+- **Leader-based Navigation:** Standardized shortcuts (CTRL+B) for panel switching, history, and more.
+- **Performance:** Handles large JSON files with optimized rendering and truncation.
+
+## Keyboard Shortcuts
+
+- **Execution:** `CTRL+ENTER` or `CTRL+J` (Manual trigger)
+- **Leader Key:** `CTRL+B` followed by:
+  - `1`, `2`, `3`: Switch Focus (Query, Source, Result)
+  - `?`: Toggle Help panel
+  - `r`: Open History Search panel
+  - `s`: Export Result to file
+  - `y`: Copy result to clipboard
+  - `q`: Quit application
+- **Navigation:**
+  - `TAB`: Open/filter key suggestions.
+  - `UP`/`DOWN`: Move cursor in multiline queries (or navigate History/Suggestions).
+  - `ESC`: Close Help/Suggestions/History.
+  - `CTRL+C`: Force quit.
 
 ## Roadmap
 
-- [ ] **Phase 1: Foundation** - Basic TUI with real-time `gojq` evaluation.
-- [ ] **Phase 2: Autocompletion** - Dynamic key suggestions based on JSON structure.
-- [ ] **Phase 3: UX Polish** - Result scrolling, copy-to-clipboard, and syntax highlighting.
-- [ ] **Phase 4: Advanced Features** - Query history and configuration options.
+- [x] **Phase 1: Foundation** - Basic TUI with real-time `gojq` evaluation.
+- [x] **Phase 2: Autocompletion** - Smart key suggestions and nested context fallback.
+- [x] **Phase 3: UX Polish** - Result scrolling, copy-to-clipboard, and syntax highlighting.
+- [x] **Phase 4: Advanced History** - Persistent JSON-L storage with MRU order and search panel.
+- [x] **Phase 5: Workflow Enhancements** - Export results to file and live auto-evaluation.
 
 ## Development Setup
 
@@ -31,5 +50,31 @@ An interactive, lightweight TUI (Terminal User Interface) for `jq`, built with G
 git clone https://github.com/user/jqi.git
 cd jqi
 go mod download
-go run main.go
+go run ./cmd/jqi data.json
+```
+
+### Building from Source
+
+Since `jqi` is built with pure Go, you can easily compile it for your platform or cross-compile it for others.
+
+#### For your current platform:
+```bash
+go build -o jqi ./cmd/jqi
+```
+
+#### Cross-compilation:
+
+**Linux (amd64):**
+```bash
+GOOS=linux GOARCH=amd64 go build -o jqi ./cmd/jqi
+```
+
+**Windows (amd64):**
+```bash
+GOOS=windows GOARCH=amd64 go build -o jqi.exe .
+```
+
+**macOS (Apple Silicon):**
+```bash
+GOOS=darwin GOARCH=arm64 go build -o jqi ./cmd/jqi
 ```
