@@ -71,10 +71,14 @@ GOOS=linux GOARCH=amd64 go build -o jqi ./cmd/jqi
 
 **Windows (amd64):**
 ```bash
-GOOS=windows GOARCH=amd64 go build -o jqi.exe .
+GOOS=windows GOARCH=amd64 go build -o jqi.exe ./cmd/jqi
 ```
 
 **macOS (Apple Silicon):**
 ```bash
 GOOS=darwin GOARCH=arm64 go build -o jqi ./cmd/jqi
 ```
+
+## License
+
+This project is licensed under the GNU General Public License v3.0 - see the [LICENSE](LICENSE) file for details.
