@@ -25,4 +25,6 @@ go.work.sum
 *.swo
 
 # Project specific binaries
-jqi
+/jqi
+tests-files/**/*
+build/
