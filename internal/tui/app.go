@@ -339,6 +339,9 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 					return m, nil
 				}
 			} else if msg.String() == "tab" {
+				if m.middleHeight < 4 || m.height < 10 {
+					return m, nil
+				}
 				text := m.textarea.Value()
 				cursor := m.cursorPosition()
 				_, prefix := getCompletionContext(text, cursor)
@@ -512,6 +515,10 @@ func (m *model) handleResize(width, height int) tea.Cmd {
 	}
 	m.footerHeight = 1
 	m.middleHeight = height - m.queryHeight - m.footerHeight
+	if m.middleHeight < 4 || height < 10 {
+		m.suggestions = nil
+		m.filteredSuggestions = nil
+	}
 	m.sourceViewport.Width = m.sourceWidth - 4
 	m.sourceViewport.Height = m.middleHeight - 2
 	m.viewport.Width = m.resultWidth - 4
@@ -576,7 +583,7 @@ func (m model) View() string {
 	}
 
 	// 3. Suggestions Overlay
-	if len(m.suggestions) > 0 {
+	if len(m.suggestions) > 0 && m.middleHeight >= 4 && m.height >= 10 {
 		sugView := m.suggestionsView()
 		menuStyle := lipgloss.NewStyle().
 			Border(lipgloss.RoundedBorder()).

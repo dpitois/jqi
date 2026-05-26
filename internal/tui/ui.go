@@ -173,12 +173,21 @@ func (m model) suggestionsView() string {
 		return ""
 	}
 	
+	maxW := m.mainWidth - 8 // Account for border (2), padding (4), and prefix (2)
+	if maxW < 10 {
+		maxW = 10
+	}
+
 	filterHeader := ""
 	if m.suggestionFilter != "" {
+		displayFilter := m.suggestionFilter
+		if len(displayFilter) > maxW {
+			displayFilter = displayFilter[:maxW-3] + "..."
+		}
 		filterHeader = lipgloss.NewStyle().
 			Foreground(lipgloss.Color("240")).
 			Italic(true).
-			Render(" filter: "+m.suggestionFilter) + "\n"
+			Render(" filter: "+displayFilter) + "\n"
 	}
 
 	if len(m.filteredSuggestions) == 0 {
@@ -201,10 +210,14 @@ func (m model) suggestionsView() string {
 	var sugs []string
 	for i := start; i < end; i++ {
 		s := m.filteredSuggestions[i]
+		displayStr := s
+		if len(displayStr) > maxW {
+			displayStr = displayStr[:maxW-3] + "..."
+		}
 		if i == m.suggestionIndex {
-			sugs = append(sugs, selectedSuggestionStyle.Render("> "+s))
+			sugs = append(sugs, selectedSuggestionStyle.Render("> "+displayStr))
 		} else {
-			sugs = append(sugs, suggestionStyle.Render("  "+s))
+			sugs = append(sugs, suggestionStyle.Render("  "+displayStr))
 		}
 	}
 	
@@ -315,8 +328,9 @@ func (m model) helpViewContent() string {
 
 	var sb strings.Builder
 
-	sb.WriteString("\n")
-	sb.WriteString(" " + titleStyle.Render("JQ BASICS") + "\n\n")
+	sb.WriteString("\n ")
+	sb.WriteString(titleStyle.Render("JQ BASICS"))
+	sb.WriteString("\n\n")
 	sb.WriteString(row(".", "Identity"))
 	sb.WriteString(row(".foo", "Access prop"))
 	sb.WriteString(row(".foo.bar", "Nested"))
@@ -327,31 +341,37 @@ func (m model) helpViewContent() string {
 	sb.WriteString(row("{a: .foo}", "Object"))
 	sb.WriteString(row("length", "Length"))
 	sb.WriteString(row("keys", "Keys"))
-	sb.WriteString("\n")
+	sb.WriteString("\n ")
 
-	sb.WriteString(" " + tipStyle.Render("Note: Use | to chain") + "\n")
-	sb.WriteString(" " + tipStyle.Render("multiline segments.") + "\n\n\n")
+	sb.WriteString(tipStyle.Render("Note: Use | to chain"))
+	sb.WriteString("\n ")
+	sb.WriteString(tipStyle.Render("multiline segments."))
+	sb.WriteString("\n\n\n ")
 
-	sb.WriteString(" " + titleStyle.Render("SHORTCUTS (^B leader)") + "\n\n")
+	sb.WriteString(titleStyle.Render("SHORTCUTS (^B leader)"))
+	sb.WriteString("\n\n")
 	sb.WriteString(row("1/2/3", "Switch Panel"))
 	sb.WriteString(row("?", "Toggle Help"))
 	sb.WriteString(row("R", "History Search"))
 	sb.WriteString(row("S", "Export Result"))
 	sb.WriteString(row("Y", "Copy Result"))
 	sb.WriteString(row("Q", "Quit App"))
-	sb.WriteString("\n\n")
+	sb.WriteString("\n\n ")
 
-	sb.WriteString(" " + titleStyle.Render("EDITOR KEYS") + "\n\n")
+	sb.WriteString(titleStyle.Render("EDITOR KEYS"))
+	sb.WriteString("\n\n")
 	sb.WriteString(row("TAB", "Suggestions"))
 	sb.WriteString(row("Shift+TAB", "Prev Suggest"))
 	sb.WriteString(row("Ctrl+J /", "Manual Exec"))
 	sb.WriteString(row("Ctrl+Enter", "Manual Exec"))
 	sb.WriteString(row("ESC", "Close Overlays"))
 	sb.WriteString(row("UP/DOWN", "Multiline Nav"))
-	sb.WriteString("\n")
+	sb.WriteString("\n ")
 
-	sb.WriteString(" " + tipStyle.Render("Tip: Queries auto-exec") + "\n")
-	sb.WriteString(" " + tipStyle.Render("after 300ms pause.") + "\n")
+	sb.WriteString(tipStyle.Render("Tip: Queries auto-exec"))
+	sb.WriteString("\n ")
+	sb.WriteString(tipStyle.Render("after 300ms pause."))
+	sb.WriteString("\n")
 
 	return sb.String()
 }
