@@ -70,7 +70,6 @@ func initialModel(data interface{}, raw []byte) model {
 		exportInput:    eta,
 		lastRawResult:  rawRes,
 	}
-	_ = m.handleResize(80, 24)
 	return m
 }
 
