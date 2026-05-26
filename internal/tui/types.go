@@ -14,11 +14,13 @@ const (
 )
 
 type evalResultMsg struct {
-	result    string
-	rawResult string
-	rawData   []interface{}
-	query     string
-	err       error
+	result       string
+	rawResult    string
+	rawData      []interface{}
+	query        string
+	err          error
+	highlightErr error
+	duration     time.Duration
 }
 
 type model struct {
@@ -53,6 +55,8 @@ type model struct {
 	statusMsg string
 	evalTimer *time.Timer
 	lastEvalID int
+	lastEvalDuration time.Duration
+	lastEvalHighlightErr error
 
 	// History
 	history *historyManager

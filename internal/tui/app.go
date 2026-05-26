@@ -77,6 +77,8 @@ func (m model) Init() tea.Cmd { return textarea.Blink }
 
 func evaluateCmd(query string, data interface{}) tea.Cmd {
 	return func() tea.Msg {
+		start := time.Now()
+
 		if query == "" {
 			query = "."
 		}
@@ -94,12 +96,12 @@ func evaluateCmd(query string, data interface{}) tea.Cmd {
 		if err != nil && queryForKeys != query {
 			parentRaw, _, pErr := evaluateJQ(queryForKeys, data)
 			if pErr == nil {
-				return evalResultMsg{err: err, rawData: parentRaw, result: res, rawResult: res}
+				return evalResultMsg{err: err, rawData: parentRaw, result: res, rawResult: res, duration: time.Since(start)}
 			}
 		}
 
 		if err != nil {
-			return evalResultMsg{err: err, result: res, rawResult: res}
+			return evalResultMsg{err: err, result: res, rawResult: res, duration: time.Since(start)}
 		}
 
 		saveQuery := query
@@ -115,10 +117,11 @@ func evaluateCmd(query string, data interface{}) tea.Cmd {
 		}
 
 		highRes, hErr := highlightJSON(res)
+		duration := time.Since(start)
 		if hErr != nil {
-			return evalResultMsg{result: res, rawResult: res, rawData: raw, err: hErr, query: saveQuery}
+			return evalResultMsg{result: res, rawResult: res, rawData: raw, highlightErr: hErr, query: saveQuery, duration: duration}
 		}
-		return evalResultMsg{result: highRes, rawResult: res, rawData: raw, query: saveQuery}
+		return evalResultMsg{result: highRes, rawResult: res, rawData: raw, query: saveQuery, duration: duration}
 	}
 }
 
@@ -161,7 +164,14 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.lastRawResult = msg.rawResult
 			m.availableKeys = extractKeys(msg.rawData)
 			m.err = nil
-			m.statusMsg = "Query executed successfully"
+			m.lastEvalDuration = msg.duration
+			m.lastEvalHighlightErr = msg.highlightErr
+			
+			if msg.highlightErr != nil {
+				m.statusMsg = fmt.Sprintf("Highlighting failed: %v", msg.highlightErr)
+			} else {
+				m.statusMsg = "Query executed successfully"
+			}
 			
 			if msg.query != "" {
 				m.history.save(msg.query)
@@ -533,7 +543,16 @@ func (m model) View() string {
 	footer := m.footerView(m.mainWidth)
 
 	sourcePanel := panelView("SOURCE", m.sourceViewport.View(), m.sourceWidth, m.middleHeight, m.sourceViewport.ScrollPercent(), m.activePanel == PanelSource)
-	resultPanel := panelView("RESULT", m.viewport.View(), m.resultWidth, m.middleHeight, m.viewport.ScrollPercent(), m.activePanel == PanelResult)
+	resultTitle := "RESULT"
+	if m.lastEvalDuration > 0 {
+		dur := m.lastEvalDuration.Round(time.Microsecond)
+		if m.lastEvalHighlightErr != nil {
+			resultTitle = fmt.Sprintf("RESULT - %v (no color)", dur)
+		} else {
+			resultTitle = fmt.Sprintf("RESULT - %v", dur)
+		}
+	}
+	resultPanel := panelView(resultTitle, m.viewport.View(), m.resultWidth, m.middleHeight, m.viewport.ScrollPercent(), m.activePanel == PanelResult)
 	middleView := lipgloss.JoinHorizontal(lipgloss.Top, sourcePanel, resultPanel)
 
 	mainContent := lipgloss.JoinVertical(lipgloss.Left, topPanel, middleView, footer)
