@@ -409,19 +409,47 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 }
 
 func (m *model) refreshHistorySearch() {
-	filter := strings.ToLower(m.historySearchInput.Value())
-	if filter == "" {
+	filter := m.historySearchInput.Value()
+	if strings.TrimSpace(filter) == "" {
 		m.filteredHistory = m.history.entries
 	} else {
 		var filtered []string
 		for _, entry := range m.history.entries {
-			if strings.Contains(strings.ToLower(entry), filter) {
+			if fuzzyMatch(entry, filter) {
 				filtered = append(filtered, entry)
 			}
 		}
 		m.filteredHistory = filtered
 	}
 	m.historySelection = len(m.filteredHistory) - 1
+}
+
+func fuzzyMatch(target, pattern string) bool {
+	target = strings.ToLower(target)
+	pattern = strings.ToLower(pattern)
+	
+	words := strings.Fields(pattern)
+	if len(words) == 0 {
+		return true
+	}
+	
+	for _, word := range words {
+		if !containsInOrder(target, word) {
+			return false
+		}
+	}
+	return true
+}
+
+func containsInOrder(target, word string) bool {
+	tIdx, wIdx := 0, 0
+	for tIdx < len(target) && wIdx < len(word) {
+		if target[tIdx] == word[wIdx] {
+			wIdx++
+		}
+		tIdx++
+	}
+	return wIdx == len(word)
 }
 
 func (m *model) refreshSuggestions() {

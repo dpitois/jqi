@@ -202,3 +202,76 @@ func TestGetCompletionContext(t *testing.T) {
 		})
 	}
 }
+
+func TestFuzzyMatch(t *testing.T) {
+	tests := []struct {
+		name    string
+		target  string
+		pattern string
+		want    bool
+	}{
+		{
+			name:    "empty pattern",
+			target:  ".users[0].id",
+			pattern: "",
+			want:    true,
+		},
+		{
+			name:    "spaces only pattern",
+			target:  ".users[0].id",
+			pattern: "   ",
+			want:    true,
+		},
+		{
+			name:    "exact match",
+			target:  ".users[0].id",
+			pattern: ".users[0].id",
+			want:    true,
+		},
+		{
+			name:    "simple substring",
+			target:  ".users[0].id",
+			pattern: "users",
+			want:    true,
+		},
+		{
+			name:    "fuzzy match prefix",
+			target:  ".users[0].id",
+			pattern: "usr",
+			want:    true,
+		},
+		{
+			name:    "fuzzy match case insensitivity",
+			target:  ".users[0].id",
+			pattern: "UsR",
+			want:    true,
+		},
+		{
+			name:    "fuzzy match multi-word ordered",
+			target:  ".users[0].id",
+			pattern: "usr id",
+			want:    true,
+		},
+		{
+			name:    "fuzzy match multi-word unordered",
+			target:  ".users[0].id",
+			pattern: "id usr",
+			want:    true,
+		},
+		{
+			name:    "no match",
+			target:  ".users[0].id",
+			pattern: "nomatch",
+			want:    false,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := fuzzyMatch(tt.target, tt.pattern)
+			if got != tt.want {
+				t.Errorf("fuzzyMatch(%q, %q) = %v, want %v", tt.target, tt.pattern, got, tt.want)
+			}
+		})
+	}
+}
