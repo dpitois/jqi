@@ -55,18 +55,20 @@ This file provides context and instructions for the `jqi` project, an interactiv
 - **Manual Execution**: `CTRL+ENTER` or `CTRL+J` forced evaluation.
 - **History Search**: Full-screen modal (R) with fuzzy filtering and multiline preview.
 - **Result Export**: Modal (S) to save raw JSON result to a specified file.
-- **Suggestions**: Context-aware floating menu (TAB) with nested path fallback.
-- **Status Messages**: Feedback displayed in the footer.
+- **Suggestions**: Context-aware floating menu (`TAB` cycles forward, `Shift+TAB` cycles backward) with nested path fallback, case-insensitive substring contains matching, and ellipsis truncation to enforce parent panel boundaries.
+- **Diagnostics**: Query execution time is persistently displayed in the `RESULT` panel border title (e.g. `RESULT - 450µs`), preventing status line flashing.
 - **Scrollbars**: Vertical indicators (`┃`/`│`) manually drawn in previews.
 
 ### Coding Standards
 - **Style**: Standard Go formatting (`go fmt`).
 - **Typing**: Strict avoidance of `any` where possible; use `interface{}` for generic JSON data processing as per `gojq` patterns.
-- **Error Handling**: Bubble Tea command-based error propagation (`evalResultMsg`).
+- **Error Handling**: Bubble Tea command-based error propagation (`evalResultMsg`). Graceful fallback to unhighlighted raw JSON in viewports when syntax highlighting (`highlightJSON`) fails, presenting a warning message in the status bar instead of a critical JQ failure.
+- **Initialization Lifecycle**: Enforce strict ready-guard controls; `View()` rendering is deferred until the first actual terminal `WindowSizeMsg` event is received in `Update()` to prevent start-up flickering.
 
 ### UI & Aesthetics
 - **Lipgloss**: Used for all styling and border management.
-- **Overlays**: Suggestion menu and History search are rendered as opaque line-by-line patches over the background panels to prevent ANSI tearing.
+- **Overlays**: Suggestion menu, History search, and Export menus are rendered as opaque line-by-line patches over the background panels to prevent ANSI tearing. The suggestion menu restricts its width dynamically to `m.mainWidth - 8` (enforcing horizontal panel limits) and auto-dismisses on low screen height (`m.middleHeight < 4` or `height < 10`).
+- **Help Panel**: Clean, perfectly aligned dual-column keyboard shortcut help panel. Resizes dynamically (32 columns standard, 26 on narrow screens, and automatically hides if terminal width is less than 60 columns).
 - **Scrollbars**: Vertical indicators (`┃`/`│`) are manually drawn in preview panels.
 
 ### Dependencies

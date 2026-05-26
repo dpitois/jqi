@@ -7,10 +7,12 @@ An interactive, lightweight TUI (Terminal User Interface) for `jq`, built with G
 ## Features
 
 - **Instant Preview:** Live, debounced `jq` evaluation (300ms) with syntax highlighting.
-- **Smart Autocompletion:** Floating suggestions for JSON keys, even during nested navigation.
+- **Smart Autocompletion:** Floating, case-insensitive substring (contains) suggestions for JSON keys, even during nested navigation.
+- **Performance Diagnostics:** Real-time query execution duration persistently displayed in the `RESULT` panel header (e.g. `RESULT - 450µs`).
 - **Persistent History:** Searchable history panel (Leader+R) with MRU deduplication and portable JSON-L storage.
 - **Result Export:** Save your transformed data directly to a file (Leader+S).
 - **Leader-based Navigation:** Standardized shortcuts (CTRL+B) for panel switching, history, and more.
+- **Responsive Layout:** Automatically scales panels and dynamically hides/reduces overlays (like the Help panel) to preserve grid integrity on small screens.
 - **Performance:** Handles large JSON files with optimized rendering and truncation.
 
 ## Keyboard Shortcuts
@@ -24,7 +26,8 @@ An interactive, lightweight TUI (Terminal User Interface) for `jq`, built with G
   - `y`: Copy result to clipboard
   - `q`: Quit application
 - **Navigation:**
-  - `TAB`: Open/filter key suggestions.
+  - `TAB`: Open/filter key suggestions (cycles forward through matches).
+  - `Shift+TAB`: Cycle backward through key suggestions.
   - `UP`/`DOWN`: Move cursor in multiline queries (or navigate History/Suggestions).
   - `ESC`: Close Help/Suggestions/History.
   - `CTRL+C`: Force quit.
