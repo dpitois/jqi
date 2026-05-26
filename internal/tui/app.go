@@ -532,11 +532,9 @@ func (m model) View() string {
 	}
 	topPanel := panelView("QUERY", m.textarea.View(), m.mainWidth, m.queryHeight, -1, m.activePanel == PanelQuery)
 	footer := m.footerView(m.mainWidth)
-	currentFooterH := lipgloss.Height(footer)
-	midH := m.height - m.queryHeight - currentFooterH
 
-	sourcePanel := panelView("SOURCE", m.sourceViewport.View(), m.sourceWidth, midH, m.sourceViewport.ScrollPercent(), m.activePanel == PanelSource)
-	resultPanel := panelView("RESULT", m.viewport.View(), m.resultWidth, midH, m.viewport.ScrollPercent(), m.activePanel == PanelResult)
+	sourcePanel := panelView("SOURCE", m.sourceViewport.View(), m.sourceWidth, m.middleHeight, m.sourceViewport.ScrollPercent(), m.activePanel == PanelSource)
+	resultPanel := panelView("RESULT", m.viewport.View(), m.resultWidth, m.middleHeight, m.viewport.ScrollPercent(), m.activePanel == PanelResult)
 	middleView := lipgloss.JoinHorizontal(lipgloss.Top, sourcePanel, resultPanel)
 
 	mainContent := lipgloss.JoinVertical(lipgloss.Left, topPanel, middleView, footer)
@@ -548,7 +546,7 @@ func (m model) View() string {
 
 	// 1. History Overlay
 	if m.showHistory {
-		histView := m.historySearchView(m.mainWidth, midH)
+		histView := m.historySearchView(m.mainWidth, m.middleHeight)
 		histLines := strings.Split(histView, "\n")
 		baseLines := strings.Split(mainContent, "\n")
 		
@@ -564,11 +562,11 @@ func (m model) View() string {
 
 	// 2. Export Overlay
 	if m.showExport {
-		exportView := m.exportView(m.mainWidth, midH)
+		exportView := m.exportView(m.mainWidth, m.middleHeight)
 		expLines := strings.Split(exportView, "\n")
 		baseLines := strings.Split(mainContent, "\n")
 		
-		startLine := m.queryHeight + (midH-len(expLines))/2
+		startLine := m.queryHeight + (m.middleHeight-len(expLines))/2
 		if startLine < m.queryHeight { startLine = m.queryHeight }
 		
 		startX := (m.mainWidth - lipgloss.Width(expLines[0])) / 2
