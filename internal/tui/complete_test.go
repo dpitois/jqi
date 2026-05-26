@@ -91,9 +91,29 @@ func TestSuggestKeys(t *testing.T) {
 			want:   []string{"age"},
 		},
 		{
-			name:   "partial match",
+			name:   "partial match prefix",
 			prefix: "na",
 			want:   []string{"name", "nationality"},
+		},
+		{
+			name:   "substring match suffix",
+			prefix: "ity",
+			want:   []string{"nationality"},
+		},
+		{
+			name:   "substring match middle",
+			prefix: "ona",
+			want:   []string{"nationality"},
+		},
+		{
+			name:   "case insensitivity",
+			prefix: "aGe",
+			want:   []string{"age"},
+		},
+		{
+			name:   "case insensitivity substring",
+			prefix: "iTy",
+			want:   []string{"nationality"},
 		},
 		{
 			name:   "no match",
@@ -110,6 +130,9 @@ func TestSuggestKeys(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			got := suggestKeys(keys, tt.prefix)
+			if len(got) == 0 && len(tt.want) == 0 {
+				return
+			}
 			if !reflect.DeepEqual(got, tt.want) {
 				t.Errorf("suggestKeys() = %v, want %v", got, tt.want)
 			}

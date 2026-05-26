@@ -2,6 +2,7 @@ package tui
 
 import (
 	"sort"
+	"strings"
 )
 
 // extractKeys extracts unique keys from the current result context.
@@ -43,11 +44,15 @@ func collectKeys(data interface{}, keySet map[string]struct{}) {
 	}
 }
 
-// suggestKeys returns keys that start with the given prefix.
+// suggestKeys returns keys that contain the given prefix case-insensitively.
 func suggestKeys(keys []string, prefix string) []string {
+	if prefix == "" {
+		return keys
+	}
 	var suggestions []string
+	lowerPrefix := strings.ToLower(prefix)
 	for _, k := range keys {
-		if len(prefix) <= len(k) && k[:len(prefix)] == prefix {
+		if strings.Contains(strings.ToLower(k), lowerPrefix) {
 			suggestions = append(suggestions, k)
 		}
 	}

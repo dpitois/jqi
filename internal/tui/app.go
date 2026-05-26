@@ -415,7 +415,13 @@ func (m *model) refreshHistorySearch() {
 func (m *model) refreshSuggestions() {
 	text := m.textarea.Value()
 	cursor := m.cursorPosition()
-	_, prefix := getCompletionContext(text, cursor)
+	dotIdx, prefix := getCompletionContext(text, cursor)
+	
+	if dotIdx == -1 {
+		m.suggestions = nil
+		m.filteredSuggestions = nil
+		return
+	}
 	
 	if prefix == "" && len(m.suggestions) > 0 {
 		m.suggestionFilter = ""
