@@ -1,6 +1,7 @@
 package tui
 
 import (
+	"fmt"
 	"strings"
 
 	"github.com/charmbracelet/lipgloss"
@@ -298,33 +299,59 @@ func patchANSI(base, overlay string, x int) string {
 }
 
 func (m model) helpViewContent() string {
-	titleStyle := lipgloss.NewStyle().Foreground(accentColor).Bold(true).Underline(true)
-	s := titleStyle.Render("JQ BASICS") + "\n\n"
-	s += " .              Identity\n"
-	s += " .foo           Access prop\n"
-	s += " .foo.bar       Nested\n"
-	s += " .[]            Iterate\n"
-	s += " .[0]           Element\n"
-	s += " .[] | .foo     Map\n"
-	s += " select(. > 1)  Filter\n"
-	s += " {a: .foo}      Object\n"
-	s += " length         Length\n"
-	s += " keys           Keys\n\n"
-	s += " Note: Use | to chain\n"
-	s += " multiline segments.\n\n"
-	s += titleStyle.Render("SHORTCUTS (use ^B leader)") + "\n\n"
-	s += " 1/2/3         Switch Panel\n"
-	s += " ?             Toggle Help\n"
-	s += " R             Search History\n"
-	s += " S             Export Result\n"
-	s += " Y             Copy Result\n"
-	s += " Q             Quit App\n\n"
-	s += titleStyle.Render("EDITOR & NAVIGATION") + "\n\n"
-	s += " TAB           Open Suggestions\n"
-	s += " ^ENTER        Manual JQ Exec\n"
-	s += " ESC           Close Overlays\n"
-	s += " UP/DOWN       Multiline Nav\n\n"
-	s += " Tip: Queries auto-exec\n"
-	s += " after 300ms pause."
-	return s
+	titleStyle := lipgloss.NewStyle().Foreground(accentColor).Bold(true)
+	keyStyle := lipgloss.NewStyle().Foreground(lipgloss.Color("253")).Bold(true)
+	descStyle := lipgloss.NewStyle().Foreground(lipgloss.Color("245"))
+	tipStyle := lipgloss.NewStyle().Foreground(lipgloss.Color("242")).Italic(true)
+
+	row := func(key, desc string) string {
+		padding := 12 - len(key)
+		if padding < 0 {
+			padding = 0
+		}
+		paddedKey := key + strings.Repeat(" ", padding)
+		return fmt.Sprintf(" %s %s\n", keyStyle.Render(paddedKey), descStyle.Render(desc))
+	}
+
+	var sb strings.Builder
+
+	sb.WriteString("\n")
+	sb.WriteString(" " + titleStyle.Render("JQ BASICS") + "\n\n")
+	sb.WriteString(row(".", "Identity"))
+	sb.WriteString(row(".foo", "Access prop"))
+	sb.WriteString(row(".foo.bar", "Nested"))
+	sb.WriteString(row(".[]", "Iterate"))
+	sb.WriteString(row(".[0]", "Element"))
+	sb.WriteString(row(".[] | .foo", "Map"))
+	sb.WriteString(row("select(...)", "Filter"))
+	sb.WriteString(row("{a: .foo}", "Object"))
+	sb.WriteString(row("length", "Length"))
+	sb.WriteString(row("keys", "Keys"))
+	sb.WriteString("\n")
+
+	sb.WriteString(" " + tipStyle.Render("Note: Use | to chain") + "\n")
+	sb.WriteString(" " + tipStyle.Render("multiline segments.") + "\n\n\n")
+
+	sb.WriteString(" " + titleStyle.Render("SHORTCUTS (^B leader)") + "\n\n")
+	sb.WriteString(row("1/2/3", "Switch Panel"))
+	sb.WriteString(row("?", "Toggle Help"))
+	sb.WriteString(row("R", "History Search"))
+	sb.WriteString(row("S", "Export Result"))
+	sb.WriteString(row("Y", "Copy Result"))
+	sb.WriteString(row("Q", "Quit App"))
+	sb.WriteString("\n\n")
+
+	sb.WriteString(" " + titleStyle.Render("EDITOR KEYS") + "\n\n")
+	sb.WriteString(row("TAB", "Suggestions"))
+	sb.WriteString(row("Shift+TAB", "Prev Suggest"))
+	sb.WriteString(row("Ctrl+J /", "Manual Exec"))
+	sb.WriteString(row("Ctrl+Enter", "Manual Exec"))
+	sb.WriteString(row("ESC", "Close Overlays"))
+	sb.WriteString(row("UP/DOWN", "Multiline Nav"))
+	sb.WriteString("\n")
+
+	sb.WriteString(" " + tipStyle.Render("Tip: Queries auto-exec") + "\n")
+	sb.WriteString(" " + tipStyle.Render("after 300ms pause.") + "\n")
+
+	return sb.String()
 }

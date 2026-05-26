@@ -479,9 +479,13 @@ func (m *model) handleResize(width, height int) tea.Cmd {
 	m.helpWidth = 0
 	m.mainWidth = w
 	if m.showHelp {
-		m.helpWidth = int(float64(w) * 0.25)
-		if m.helpWidth < 20 {
-			m.helpWidth = 20
+		m.helpWidth = 32
+		if w < 75 {
+			m.helpWidth = 26
+			if w < 60 {
+				m.helpWidth = 0
+				m.showHelp = false
+			}
 		}
 		m.mainWidth = w - m.helpWidth
 	}
