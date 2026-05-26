@@ -57,6 +57,7 @@ type model struct {
 	lastEvalID int
 	lastEvalDuration time.Duration
 	lastEvalHighlightErr error
+	activeTheme string
 
 	// History
 	history *historyManager

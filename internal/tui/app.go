@@ -57,6 +57,14 @@ func initialModel(data interface{}, raw []byte) model {
 	svp := viewport.New(0, 0)
 	svp.SetContent(sourceStr)
 
+	themeEnv := strings.ToLower(os.Getenv("JQI_THEME"))
+	initialTheme := "aura"
+	switch themeEnv {
+	case "dracula", "nord", "catppuccin", "monokai", "tokyo":
+		initialTheme = themeEnv
+	}
+	SetTheme(initialTheme)
+
 	m := model{
 		inputData:      data,
 		availableKeys:  extractKeys(data),
@@ -69,6 +77,7 @@ func initialModel(data interface{}, raw []byte) model {
 		historySearchInput: hta,
 		exportInput:    eta,
 		lastRawResult:  rawRes,
+		activeTheme:    initialTheme,
 	}
 	return m
 }
@@ -232,6 +241,26 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 					_ = clipboard.WriteAll(res)
 					m.copied = true
 				}
+				return m, nil
+			case "t":
+				var nextTheme string
+				switch m.activeTheme {
+				case "aura", "":
+					nextTheme = "dracula"
+				case "dracula":
+					nextTheme = "nord"
+				case "nord":
+					nextTheme = "catppuccin"
+				case "catppuccin":
+					nextTheme = "monokai"
+				case "monokai":
+					nextTheme = "tokyo"
+				case "tokyo":
+					nextTheme = "aura"
+				}
+				m.activeTheme = nextTheme
+				friendlyName := SetTheme(nextTheme)
+				m.statusMsg = fmt.Sprintf("✓ Theme switched to %s", friendlyName)
 				return m, nil
 			case "q":
 				return m, tea.Quit

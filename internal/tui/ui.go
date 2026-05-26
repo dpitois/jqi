@@ -230,9 +230,9 @@ func (m model) footerView(width int) string {
 		leaderStr = lipgloss.NewStyle().Foreground(accentColor).Bold(true).Render(" WAIT... ")
 	}
 
-	helpStr := "^B 1:Query 2:Source 3:Result | ^B ?:help | ^B R:History | ^B S:Save | ^B Y:copy | ^B Q:quit"
+	helpStr := "^B 1:Query 2:Source 3:Result | ^B ?:help | ^B R:History | ^B S:Save | ^B Y:copy | ^B T:theme | ^B Q:quit"
 	if width < 80 {
-		helpStr = "^B 1:Q 2:S 3:R | ?:h | R:hist | S:sv | Y:y | Q:q"
+		helpStr = "^B 1:Q 2:S 3:R | ?:h | R:hist | S:sv | Y:y | T:th | Q:q"
 	}
 	help := footerModifierStyle.Render(helpStr)
 
@@ -355,6 +355,7 @@ func (m model) helpViewContent() string {
 	sb.WriteString(row("R", "History Search"))
 	sb.WriteString(row("S", "Export Result"))
 	sb.WriteString(row("Y", "Copy Result"))
+	sb.WriteString(row("T", "Cycle Themes"))
 	sb.WriteString(row("Q", "Quit App"))
 	sb.WriteString("\n\n ")
 

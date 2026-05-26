@@ -41,3 +41,42 @@ var (
 	modalStyle = lipgloss.NewStyle().
 			Background(lipgloss.Color("235"))
 )
+
+// SetTheme updates global colors and style variables to match the selected theme.
+func SetTheme(theme string) string {
+	var name string
+	switch theme {
+	case "dracula":
+		accentColor = lipgloss.Color("#FF79C6")
+		name = "Dracula (Pink)"
+	case "nord":
+		accentColor = lipgloss.Color("#88C0D0")
+		name = "Nord (Ice Blue)"
+	case "catppuccin":
+		accentColor = lipgloss.Color("#B4BEFE")
+		name = "Catppuccin (Lavender)"
+	case "monokai":
+		accentColor = lipgloss.Color("#A6E22E")
+		name = "Monokai (Lime Green)"
+	case "tokyo":
+		accentColor = lipgloss.Color("#7aa2f7")
+		name = "Tokyo Night (Blue)"
+	default:
+		accentColor = lipgloss.Color("#7D56F4")
+		name = "Aura (Purple)"
+	}
+
+	// Re-initialize styles using the updated accentColor
+	panelHeaderStyle = lipgloss.NewStyle().
+		Foreground(accentColor).
+		Bold(true).
+		Padding(0, 1)
+
+	selectedSuggestionStyle = lipgloss.NewStyle().
+		Background(accentColor).
+		Foreground(lipgloss.Color("255")).
+		Bold(true).
+		Padding(0, 1)
+
+	return name
+}

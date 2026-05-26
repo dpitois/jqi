@@ -32,6 +32,31 @@ An interactive, lightweight TUI (Terminal User Interface) for `jq`, built with G
   - `ESC`: Close Help/Suggestions/History.
   - `CTRL+C`: Force quit.
 
+## Themes
+
+`jqi` supports dynamic visual themes to customize your TUI appearance.
+
+### Available Themes
+- **Aura** (Default - Purple)
+- **Dracula** (Pink)
+- **Nord** (Ice Blue)
+- **Catppuccin** (Lavender)
+- **Monokai** (Lime Green)
+- **Tokyo Night** (Blue)
+
+### Cycling Themes
+While the application is running, you can cycle through themes on-the-fly using the Leader Key shortcut:
+- Press `CTRL+B` followed by `t`.
+
+### Default Theme Environment Variable
+You can set a default theme startup color using the `JQI_THEME` environment variable. The value is case-insensitive. If an invalid or unsupported theme name is provided, `jqi` gracefully falls back to the default `aura` theme:
+
+```bash
+# Start jqi with the Dracula theme
+export JQI_THEME=dracula
+go run ./cmd/jqi data.json
+```
+
 ## Roadmap
 
 - [x] **Phase 1: Foundation** - Basic TUI with real-time `gojq` evaluation.
